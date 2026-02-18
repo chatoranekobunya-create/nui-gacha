@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推しぬいお出かけミッションガチャ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ffc4dd;
+    --pink-light: #fff0f7;
+    --pink-deep: #ff85b3;
+    --blue: #c4ddff;
+    --blue-light: #f0f7ff;
+    --yellow: #fff9c4;
+    --yellow-deep: #ffd866;
+    --mint: #c4ffe5;
+    --lavender: #e5c4ff;
+    --white: #fffcfb;
+    --text: #4a3540;
+    --shadow: 0 8px 32px rgba(255,133,179,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic Pro', sans-serif;
+    background: linear-gradient(135deg, #fff0f7 0%, #f0f7ff 50%, #fff9c4 100%);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+/* 背景装飾 */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background:
+radial-gradient(circle at 10% 20%, rgba(255,196,221,0.3) 0%, transparent 40%),
+radial-gradient(circle at 90% 80%, rgba(196,221,255,0.3) 0%, transparent 40%),
+radial-gradient(circle at 50% 50%, rgba(229,196,255,0.15) 0%, transparent 60%);
+pointer-events: none;
+z-index: 0;
+}
+
+.container {
+max-width: 540px;
+margin: 0 auto;
+padding: 24px 16px 48px;
+position: relative;
+z-index: 1;
+}
+
+/* ヘッダー */
+.header {
+text-align: center;
+margin-bottom: 28px;
+}
+.header .emoji-row {
+font-size: 32px;
+letter-spacing: 4px;
+margin-bottom: 8px;
+animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+0%,100% { transform: translateY(0); }
+50% { transform: translateY(-8px); }
+}
+.header h1 {
+font-size: 22px;
+font-weight: 900;
+background: linear-gradient(135deg, #ff85b3, #b08bdc, #6ba3e8);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+line-height: 1.3;
+margin-bottom: 6px;
+}
+.header p {
+font-size: 13px;
+color: #9080a0;
+}
+
+/* カプセルマシン */
+.machine-wrap {
+display: flex;
+justify-content: center;
+margin-bottom: 24px;
+}
+.capsule-machine {
+position: relative;
+width: 200px;
+height: 220px;
+}
+.machine-body {
+width: 160px;
+height: 140px;
+background: linear-gradient(180deg, #ffc4dd 0%, #ff85b3 100%);
+border-radius: 16px;
+position: absolute;
+bottom: 0;
+left: 50%;
+transform: translateX(-50%);
+box-shadow: 0 8px 24px rgba(255,133,179,0.3), inset 0 2px 0 rgba(255,255,255,0.4);
+}
+.machine-body::before {
+content: ‘📸’;
+font-size: 40px;
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -45%);
+}
+.machine-ball-container {
+width: 130px;
+height: 130px;
+border-radius: 50%;
+background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(200,230,255,0.9) 100%);
+border: 6px solid white;
+position: absolute;
+top: 0;
+left: 50%;
+transform: translateX(-50%);
+box-shadow: var(–shadow), inset 0 4px 12px rgba(255,255,255,0.8);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 48px;
+overflow: hidden;
+}
+.ball-inner {
+transition: transform 0.3s;
+}
+.capsule-machine.spinning .ball-inner {
+animation: spin 0.5s linear infinite;
+}
+@keyframes spin {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+
+/* ガチャボタン */
+.gacha-btn {
+display: block;
+width: 100%;
+max-width: 300px;
+margin: 0 auto 28px;
+padding: 18px 32px;
+font-family: ‘M PLUS Rounded 1c’, sans-serif;
+font-size: 20px;
+font-weight: 900;
+color: white;
+background: linear-gradient(135deg, #ff85b3 0%, #b08bdc 50%, #6ba3e8 100%);
+border: none;
+border-radius: 50px;
+cursor: pointer;
+box-shadow: 0 6px 24px rgba(176,139,220,0.3), 0 2px 0 rgba(0,0,0,0.08);
+transition: all 0.2s;
+position: relative;
+overflow: hidden;
+letter-spacing: 1px;
+}
+.gacha-btn::before {
+content: ‘’;
+position: absolute;
+top: 0; left: -100%;
+width: 100%; height: 100%;
+background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+transition: left 0.5s;
+}
+.gacha-btn:hover::before { left: 100%; }
+.gacha-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(176,139,220,0.4); }
+.gacha-btn:active { transform: translateY(1px); }
+.gacha-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+/* キラキラパーティクル */
+.sparkles {
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 100;
+display: none;
+}
+.sparkle {
+position: absolute;
+width: 12px;
+height: 12px;
+border-radius: 50%;
+animation: sparkle-fly 1.2s ease-out forwards;
+}
+@keyframes sparkle-fly {
+0% { transform: scale(0) rotate(0deg); opacity: 1; }
+60% { opacity: 1; }
+100% { transform: scale(1) rotate(360deg) translate(var(–tx), var(–ty)); opacity: 0; }
+}
+
+/* ミッション結果カード */
+.result-card {
+background: white;
+border-radius: 24px;
+padding: 24px 20px;
+margin-bottom: 20px;
+box-shadow: var(–shadow);
+display: none;
+animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+position: relative;
+overflow: hidden;
+border: 3px solid transparent;
+background-clip: padding-box;
+}
+.result-card::before {
+content: ‘’;
+position: absolute;
+inset: -3px;
+background: linear-gradient(135deg, #ff85b3, #b08bdc, #6ba3e8, #ffd866);
+border-radius: 24px;
+z-index: -1;
+}
+@keyframes pop-in {
+from { transform: scale(0.5) rotate(-5deg); opacity: 0; }
+to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.result-card.show { display: block; }
+
+.mission-badge {
+display: inline-block;
+background: linear-gradient(135deg, #ff85b3, #b08bdc);
+color: white;
+font-size: 11px;
+font-weight: 700;
+padding: 4px 12px;
+border-radius: 20px;
+margin-bottom: 12px;
+letter-spacing: 1px;
+}
+.mission-text {
+font-size: 18px;
+font-weight: 900;
+line-height: 1.6;
+margin-bottom: 16px;
+color: var(–text);
+}
+.mission-text .place {
+color: #ff85b3;
+background: #fff0f7;
+padding: 2px 8px;
+border-radius: 8px;
+display: inline-block;
+margin: 2px;
+}
+.mission-text .action {
+color: #b08bdc;
+background: #f7f0ff;
+padding: 2px 8px;
+border-radius: 8px;
+display: inline-block;
+margin: 2px;
+}
+
+.difficulty {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-bottom: 8px;
+font-size: 13px;
+color: #9080a0;
+}
+.stars { color: #ffd866; letter-spacing: 2px; }
+
+/* アフィリエイト枠 */
+.affiliate-section {
+display: none;
+}
+.affiliate-section.show { display: block; }
+
+.aff-card {
+border-radius: 20px;
+padding: 18px;
+margin-bottom: 14px;
+position: relative;
+overflow: hidden;
+}
+.aff-card-a {
+background: linear-gradient(135deg, #fff9c4 0%, #fff0f7 100%);
+border: 2px solid #ffd866;
+}
+.aff-card-b {
+background: linear-gradient(135deg, #f0f7ff 0%, #c4ffe5 100%);
+border: 2px solid #8cd4b5;
+}
+.aff-label {
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 1px;
+color: white;
+background: #ffd866;
+padding: 2px 8px;
+border-radius: 10px;
+display: inline-block;
+margin-bottom: 8px;
+}
+.aff-card-b .aff-label { background: #8cd4b5; }
+.aff-title {
+font-size: 15px;
+font-weight: 900;
+margin-bottom: 6px;
+color: var(–text);
+}
+.aff-msg {
+font-size: 13px;
+color: #6a5070;
+margin-bottom: 12px;
+line-height: 1.6;
+}
+.aff-link {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: linear-gradient(135deg, #ff85b3, #b08bdc);
+color: white;
+text-decoration: none;
+padding: 10px 20px;
+border-radius: 30px;
+font-size: 13px;
+font-weight: 700;
+box-shadow: 0 4px 12px rgba(176,139,220,0.25);
+transition: all 0.2s;
+}
+.aff-link:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(176,139,220,0.35); }
+.aff-card-b .aff-link { background: linear-gradient(135deg, #6ba3e8, #5eb8c8); box-shadow: 0 4px 12px rgba(107,163,232,0.25); }
+.aff-link:hover { }
+
+/* フッター */
+.footer {
+text-align: center;
+font-size: 11px;
+color: #b0a0c0;
+margin-top: 32px;
+line-height: 1.8;
+}
+
+/* ランク表示 */
+.rank-tag {
+display: inline-block;
+font-size: 11px;
+font-weight: 700;
+padding: 2px 10px;
+border-radius: 10px;
+margin-left: 8px;
+}
+.rank-normal { background: #c4ddff; color: #4070c0; }
+.rank-rare { background: #e5c4ff; color: #8060d0; }
+.rank-ssr { background: linear-gradient(135deg, #ffd866, #ff85b3); color: white; }
+
+/* 初期状態のヒント */
+.hint {
+text-align: center;
+color: #b0a0c0;
+font-size: 13px;
+padding: 20px;
+animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+0%,100% { opacity: 1; }
+50% { opacity: 0.5; }
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+
+  <!-- ヘッダー -->
+
+  <div class="header">
+    <div class="emoji-row">✨📸🎯💫</div>
+    <h1>推しぬい<br>お出かけミッションガチャ</h1>
+    <p>ガチャを回してぬい撮りミッションをゲットしよう！</p>
+  </div>
+
+  <!-- カプセルマシン -->
+
+  <div class="machine-wrap">
+    <div class="capsule-machine" id="machine">
+      <div class="machine-ball-container">
+        <div class="ball-inner" id="ballInner">✨</div>
+      </div>
+      <div class="machine-body"></div>
+    </div>
+  </div>
+
+  <!-- ガチャボタン -->
+
+  <button class="gacha-btn" id="gachaBtn" onclick="rollGacha()">
+    ✨ ガチャを回す ✨
+  </button>
+
+  <!-- 初期ヒント -->
+
+  <div class="hint" id="hint">↑ ボタンを押してミッションをゲット！</div>
+
+  <!-- キラキラ -->
+
+  <div class="sparkles" id="sparkles"></div>
+
+  <!-- ミッション結果 -->
+
+  <div class="result-card" id="resultCard">
+    <div class="mission-badge">🎯 ミッション発生！</div>
+    <div class="mission-text" id="missionText"></div>
+    <div class="difficulty">
+      <span class="stars" id="stars"></span>
+      <span id="diffLabel"></span>
+      <span class="rank-tag" id="rankTag"></span>
+    </div>
+  </div>
+
+  <!-- アフィリエイト -->
+
+  <div class="affiliate-section" id="affSection">
+
+```
+<!-- 枠A：ミッション連動 -->
+<div class="aff-card aff-card-a" id="affA">
+  <div class="aff-label">🛡️ 推し守りアイテム</div>
+  <div class="aff-title" id="affATitle"></div>
+  <div class="aff-msg" id="affAMsg"></div>
+  <a href="#" class="aff-link" id="affALink" target="_blank" rel="nofollow noopener">
+    🛒 Amazonでチェック
+  </a>
+</div>
+
+<!-- 枠B：メンテナンス固定 -->
+<div class="aff-card aff-card-b" id="affB">
+  <div class="aff-label">🛁 帰宅後ケア</div>
+  <div class="aff-title">お帰りエステタイム🛁</div>
+  <div class="aff-msg">お出かけの後はエステタイム。推しをいつまでも美しく保ってあげましょう。</div>
+  <a href="#" class="aff-link" id="affBLink" target="_blank" rel="nofollow noopener">
+    🛒 Amazonでチェック
+  </a>
+</div>
+```
+
+  </div>
+
+  <!-- フッター -->
+
+  <div class="footer">
+    <p>※このページはAmazonアソシエイト・プログラムに参加しています。</p>
+    <p>推しは全力で守ろう💫✨</p>
+  </div>
+</div>
+
+<script>
+// ===== データ定義 =====
+const PLACES = [
+  { text: "公園", type: "outdoor", emoji: "🌳" },
+  { text: "カフェ", type: "shooting", emoji: "☕" },
+  { text: "海岸", type: "water", emoji: "🌊" },
+  { text: "山・ハイキングコース", type: "outdoor", emoji: "⛰️" },
+  { text: "ライブ会場", type: "travel", emoji: "🎤" },
+  { text: "電車の中", type: "travel", emoji: "🚃" },
+  { text: "噴水広場", type: "water", emoji: "⛲" },
+  { text: "テーマパーク", type: "travel", emoji: "🎡" },
+  { text: "図書館", type: "shooting", emoji: "📚" },
+  { text: "花畑", type: "outdoor", emoji: "🌸" },
+  { text: "水族館", type: "water", emoji: "🐠" },
+  { text: "旅館", type: "travel", emoji: "🏯" },
+  { text: "商店街", type: "shooting", emoji: "🏮" },
+  { text: "夕暮れの展望台", type: "shooting", emoji: "🌆" },
+  { text: "雨の日の窓辺", type: "water", emoji: "🌧️" },
+];
+
+const ACTIONS = [
+  "ブランコに乗った推し",
+  "お茶を楽しむ推し",
+  "風を感じる推し",
+  "絶景を眺める推し",
+  "どこかを指さす推し",
+  "寝転ぶ推し",
+  "ジャンプする推し（ように見せる）",
+  "看板と一緒にいる推し",
+  "花を持つ推し",
+  "夕焼けを浴びる推し",
+  "本を読む推し",
+  "窓から外を見る推し",
+  "乗り物と一緒にいる推し",
+  "ご当地グルメと並ぶ推し",
+  "鏡に映る推し",
+];
+
+const DIFFICULTIES = [
+  { level: 1, stars: "★☆☆", label: "らくらく", rank: "NORMAL", rankClass: "rank-normal" },
+  { level: 2, stars: "★★☆", label: "チャレンジ", rank: "RARE", rankClass: "rank-rare" },
+  { level: 3, stars: "★★★", label: "神撮影", rank: "SSR", rankClass: "rank-ssr" },
+];
+
+const AFF_PATTERNS = {
+  outdoor: {
+    title: "推しを汚れから守れ！透明ポーチ作戦",
+    msg: "外は危険がいっぱい！推しを汚れや傷から守るクリアポーチを展開してください。",
+    keyword: "推し活 ポーチ クリア 透明",
+  },
+  shooting: {
+    title: "片手撮影の救世主・撮影スタンド",
+    msg: "片手で撮影はブレの元。推しを自立させる魔法のスタンドで神撮りを狙って！",
+    keyword: "ぬいぐるみ 撮影 スタンド 自立",
+  },
+  water: {
+    title: "推しにも雨具を！レインコート・ポンチョ",
+    msg: "水濡れは厳禁！推しにもレインコートを着せて、どんな天気も怖くない最強コーデへ。",
+    keyword: "ぬい服 レインコート ポンチョ",
+  },
+  travel: {
+    title: "移動中も安心・推しVIPハードケース",
+    msg: "長距離移動で推しが潰れないように。VIP待遇のハードケースで推しを守り抜いて！",
+    keyword: "推し活 ハードケース 収納",
+  },
+};
+
+const AFF_B_OPTIONS = [
+  "ぬいぐるみ クリーナー スプレー",
+  "毛玉取り器 電池式",
+];
+
+const AMAZON_TAG = "otaku093-22";
+
+function buildAmazonUrl(keyword) {
+  return `https://www.amazon.co.jp/s?k=${encodeURIComponent(keyword)}&tag=${AMAZON_TAG}`;
+}
+
+// ===== ガチャロジック =====
+let isRolling = false;
+
+function rollGacha() {
+  if (isRolling) return;
+  isRolling = true;
+
+  const btn = document.getElementById('gachaBtn');
+  const machine = document.getElementById('machine');
+  const ballInner = document.getElementById('ballInner');
+  btn.disabled = true;
+  btn.textContent = '🌀 回転中...';
+
+  // スピンアニメ
+  machine.classList.add('spinning');
+  ballInner.textContent = '✨';
+
+  setTimeout(() => {
+    // 結果決定
+    const place = PLACES[Math.floor(Math.random() * PLACES.length)];
+    const action = ACTIONS[Math.floor(Math.random() * ACTIONS.length)];
+    const diff = DIFFICULTIES[Math.floor(Math.random() * DIFFICULTIES.length)];
+
+    machine.classList.remove('spinning');
+    ballInner.textContent = place.emoji;
+
+    // 表示
+    showResult(place, action, diff);
+    showAffiliate(place.type);
+
+    // キラキラ
+    triggerSparkles();
+
+    btn.disabled = false;
+    btn.textContent = '✨ もう一回まわす ✨';
+    isRolling = false;
+    document.getElementById('hint').style.display = 'none';
+  }, 1200);
+}
+
+function showResult(place, action, diff) {
+  const card = document.getElementById('resultCard');
+  const missionText = document.getElementById('missionText');
+  const starsEl = document.getElementById('stars');
+  const diffLabel = document.getElementById('diffLabel');
+  const rankTag = document.getElementById('rankTag');
+
+  card.classList.remove('show');
+  void card.offsetWidth; // reflow
+
+  missionText.innerHTML = `${place.emoji}&nbsp;<span class="place">【${place.text}】</span>で<br><span class="action">【${action}】</span><br>を撮影せよ！`;
+  starsEl.textContent = diff.stars;
+  diffLabel.textContent = `難易度：${diff.label}`;
+  rankTag.textContent = diff.rank;
+  rankTag.className = 'rank-tag ' + diff.rankClass;
+
+  card.classList.add('show');
+}
+
+function showAffiliate(placeType) {
+  const section = document.getElementById('affSection');
+  const pattern = AFF_PATTERNS[placeType] || AFF_PATTERNS.outdoor;
+
+  document.getElementById('affATitle').textContent = pattern.title;
+  document.getElementById('affAMsg').textContent = pattern.msg;
+  document.getElementById('affALink').href = buildAmazonUrl(pattern.keyword);
+
+  const bKeyword = AFF_B_OPTIONS[Math.floor(Math.random() * AFF_B_OPTIONS.length)];
+  document.getElementById('affBLink').href = buildAmazonUrl(bKeyword);
+
+  section.classList.add('show');
+}
+
+// ===== キラキラエフェクト =====
+function triggerSparkles() {
+  const container = document.getElementById('sparkles');
+  container.innerHTML = '';
+  container.style.display = 'block';
+
+  const colors = ['#ff85b3','#ffd866','#b08bdc','#6ba3e8','#5eb8c8','#8cd4b5'];
+  const count = 30;
+
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight * 0.7;
+    const tx = (Math.random() - 0.5) * 300 + 'px';
+    const ty = -(Math.random() * 300 + 100) + 'px';
+    el.style.cssText = `
+      left:${x}px; top:${y}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --tx:${tx}; --ty:${ty};
+      animation-delay:${Math.random()*0.4}s;
+      width:${Math.random()*14+6}px;
+      height:${Math.random()*14+6}px;
+    `;
+    container.appendChild(el);
+  }
+
+  setTimeout(() => {
+    container.style.display = 'none';
+    container.innerHTML = '';
+  }, 2000);
+}
+</script>
+
+</body>
+</html>
